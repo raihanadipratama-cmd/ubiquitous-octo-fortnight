@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Career & Job Tracker</title>
+    <link rel="stylesheet" href="/static/bootstrap.min.css">
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', system-ui, sans-serif; }
+        .stat-card { border: none; border-radius: 10px; border-left: 5px solid #007bff; }
+        .stat-card.warning { border-left-color: #ffc107; }
+        .stat-card.success { border-left-color: #28a745; }
+        .card-modern { border: none; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-dark shadow-sm mb-4">
+    <div class="container">
+        <span class="navbar-brand font-weight-bold">Personal Career & Job Tracker</span>
+        <span class="badge badge-secondary p-2">v1.1 • Search & Filter</span>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <!-- Statistik -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-2">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small font-weight-bold text-uppercase">Total Lamaran</div>
+                    <h2 class="mb-0 font-weight-bold text-dark mt-1">{{ total }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-2">
+            <div class="card stat-card warning shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small font-weight-bold text-uppercase">Tahap Tes / Interview</div>
+                    <h2 class="mb-0 font-weight-bold text-dark mt-1">{{ interview }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-2">
+            <div class="card stat-card success shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small font-weight-bold text-uppercase">Offer Diterima</div>
+                    <h2 class="mb-0 font-weight-bold text-dark mt-1">{{ offer }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Tambah -->
+    <div class="card card-modern shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h6 class="mb-0 font-weight-bold text-dark">+ Catat Lamaran Baru</h6>
+        </div>
+        <div class="card-body">
+            <form action="/add" method="POST">
+                <div class="form-row">
+                    <div class="form-group col-md-4">
+                        <label class="small font-weight-bold text-muted">Nama Perusahaan *</label>
+                        <input type="text" name="company_name" class="form-control" placeholder="Contoh: PT Telkom Indonesia" required>
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label class="small font-weight-bold text-muted">Posisi yang Dilamar *</label>
+                        <input type="text" name="position" class="form-control" placeholder="Contoh: Junior Web Developer" required>
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label class="small font-weight-bold text-muted">Tanggal Melamar *</label>
+                        <input type="date" name="applied_date" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-4">
+                        <label class="small font-weight-bold text-muted">Link Lowongan</label>
+                        <input type="url" name="job_url" class="form-control" placeholder="https://...">
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="small font-weight-bold text-muted">Status Awal</label>
+                        <select name="status" class="form-control">
+                            <option value="Applied">Applied</option>
+                            <option value="Test">Technical Test</option>
+                            <option value="Interview">Interview</option>
+                            <option value="Offer">Offer</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="small font-weight-bold text-muted">Catatan / Versi CV</label>
+                        <input type="text" name="notes" class="form-control" placeholder="Contoh: CV Cybersecurity v2">
+                    </div>
+                    <div class="form-group col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary btn-block font-weight-bold">Simpan</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabel + Filter -->
+    <div class="card card-modern shadow-sm">
+        <div class="card-header bg-white py-3">
+            <div class="row align-items-center">
+                <div class="col-md-4 mb-2 mb-md-0">
+                    <h6 class="mb-0 font-weight-bold text-dark">Daftar Riwayat Lamaran</h6>
+                </div>
+                <div class="col-md-8">
+                    <form action="/" method="GET" class="form-inline justify-content-md-end">
+                        <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-sm mr-2 mb-2 mb-sm-0" placeholder="Cari perusahaan / posisi..." style="min-width: 200px;">
+                        <select name="status" class="form-control form-control-sm mr-2 mb-2 mb-sm-0" onchange="this.form.submit()">
+                            <option value="All" {% if status_filter == 'All' %}selected{% endif %}>Semua Status</option>
+                            {% for st in ['Applied', 'Test', 'Interview', 'Offer', 'Rejected'] %}
+                                <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-dark mr-1">Cari</button>
+                        {% if search_query or status_filter != 'All' %}
+                            <a href="/" class="btn btn-sm btn-outline-secondary">Reset</a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="pl-4">Tanggal</th>
+                        <th>Perusahaan</th>
+                        <th>Posisi</th>
+                        <th>Progres Status</th>
+                        <th>Catatan</th>
+                        <th class="text-right pr-4">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in apps %}
+                    <tr>
+                        <td class="pl-4 text-muted small align-middle">{{ item['applied_date'] }}</td>
+                        <td class="align-middle">
+                            <div class="font-weight-bold text-dark">{{ item['company_name'] }}</div>
+                            {% if item['job_url'] %}
+                                <a href="{{ item['job_url'] }}" target="_blank" class="small text-primary">Lihat Lowongan ↗</a>
+                            {% endif %}
+                        </td>
+                        <td class="align-middle"><span class="badge badge-light border p-2">{{ item['position'] }}</span></td>
+                        <td class="align-middle">
+                            <form action="/update/{{ item['id'] }}" method="POST">
+                                <select name="status" onchange="this.form.submit()" class="form-control form-control-sm font-weight-bold
+                                    {% if item['status'] == 'Offer' %}border-success text-success
+                                    {% elif item['status'] in ['Interview', 'Test'] %}border-warning text-dark
+                                    {% elif item['status'] == 'Rejected' %}border-danger text-danger
+                                    {% else %}border-primary text-primary{% endif %}" style="width: 140px;">
+                                    {% for st in ['Applied', 'Test', 'Interview', 'Offer', 'Rejected'] %}
+                                        <option value="{{ st }}" {% if item['status'] == st %}selected{% endif %}>{{ st }}</option>
+                                    {% endfor %}
+                                </select>
+                            </form>
+                        </td>
+                        <td class="small text-muted align-middle">{{ item['notes'] or '-' }}</td>
+                        <td class="text-right pr-4 align-middle">
+                            <form action="/delete/{{ item['id'] }}" method="POST" onsubmit="return confirm('Hapus data lamaran ini?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">Belum ada data lamaran yang ditemukan.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
