@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Tambah Master Barang</div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Kode Barang (SKU) *</label>
+                        <input type="text" name="kode_barang" class="form-control text-uppercase" placeholder="Contoh: BRG-001" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Nama Barang *</label>
+                        <input type="text" name="nama_barang" class="form-control" placeholder="Contoh: Biji Kopi Arabika" required>
+                    </div>
+                    <div class="mb-2 position-relative" id="kategoriWrapper">
+                        <label class="form-label small fw-bold">Kategori *</label>
+                        <input type="text" id="kategoriInput" name="kategori" class="form-control" placeholder="Pilih / ketik kategori" autocomplete="off" required>
+                        
+                        <ul id="kategoriDropdown" class="list-group position-absolute w-100 shadow" style="display: none; z-index: 1050; max-height: 200px; overflow-y: auto; top: 100%; left: 0;">
+                            <li class="list-group-item list-group-item-action py-1 px-2 small" style="cursor: pointer;">Buku Resep Kopi</li>
+                            <li class="list-group-item list-group-item-action py-1 px-2 small" style="cursor: pointer;">Biji Kopi</li>
+                            <li class="list-group-item list-group-item-action py-1 px-2 small" style="cursor: pointer;">Alat Kopi</li>
+                            <li class="list-group-item list-group-item-action py-1 px-2 small" style="cursor: pointer;">Buku panduan manual brewing</li>
+                            <li class="list-group-item list-group-item-action py-1 px-2 small" style="cursor: pointer;">Merchandise</li>
+                            <li class="list-group-item list-group-item-action py-1 px-2 small" style="cursor: pointer;">Voucher</li>
+                            <li class="list-group-item list-group-item-action py-1 px-2 small" style="cursor: pointer;">Thermal</li>
+                            <li class="list-group-item list-group-item-action py-1 px-2 small" style="cursor: pointer;">Pack buku</li>
+                            <li class="list-group-item list-group-item-action py-1 px-2 small" style="cursor: pointer;">Pouch biji kopi</li>
+                            <li class="list-group-item list-group-item-action py-1 px-2 small" style="cursor: pointer;">Kardus Besar Alat Kopi</li>
+                            <li class="list-group-item list-group-item-action py-1 px-2 small" style="cursor: pointer;">Kardus Kecil Alat Kopi</li>
+                        </ul>
+                    </div>
+
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Satuan *</label>
+                            <select name="satuan" class="form-select">
+                                <option value="Pcs">Pcs</option>
+                                <option value="gr">gr</option>
+                                <option value="Box">Box</option>
+                                <option value="Unit">Unit</option>
+                                <option value="Roll">Roll</option>
+                                <option value="Pack">Pack</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Stok Minimum</label>
+                            <input type="number" name="stok_minimum" class="form-control" value="5" min="0">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Stok Awal</label>
+                        <input type="number" name="stok_awal" class="form-control" value="0" min="0">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Simpan Barang</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span class="fw-bold">Daftar Stok Barang</span>
+                <form class="d-flex" method="GET">
+    <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm mr-2 me-2" style="width: 220px;" placeholder="Cari kode / nama / kategori...">
+    <button class="btn btn-sm btn-dark px-3" type="submit">Cari</button>
+</form>
+            </div>
+            <div class="card-body p-0 table-responsive">
+                <table class="table table-hover mb-0 align-middle small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Kode</th>
+                            <th>Nama Barang</th>
+                            <th>Kategori</th>
+                            <th class="text-end">Stok</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td class="fw-bold">{{ item.kode_barang }}</td>
+                            <td>{{ item.nama_barang }}</td>
+                            <td><span class="badge bg-secondary">{{ item.kategori }}</span></td>
+                            <td class="text-end fw-bold">{{ item.stok }} {{ item.satuan }}</td>
+                            <td class="text-center">
+                                {% if item.stok <= item.stok_minimum %}
+                                    <span class="badge bg-warning text-dark">Menipis</span>
+                                {% else %}
+                                    <span class="badge bg-success">Aman</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex justify-content-center gap-1">
+                                    <button type="button" 
+                                            class="btn btn-warning btn-sm py-0 px-2 fw-bold btn-edit-item"
+                                            data-id="{{ item.id }}"
+                                            data-kode="{{ item.kode_barang }}"
+                                            data-nama="{{ item.nama_barang }}"
+                                            data-kategori="{{ item.kategori }}"
+                                            data-satuan="{{ item.satuan }}"
+                                            data-min="{{ item.stok_minimum }}">
+                                        Edit
+                                    </button>
+
+                                    <form method="POST" action="/items/delete/{{ item.id }}" class="d-inline" 
+                                          onsubmit="return confirm('Yakin ingin menghapus barang {{ item.nama_barang }}?');">
+                                        <button type="submit" class="btn btn-danger btn-sm py-0 px-2 fw-bold">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="text-center text-muted py-4">Belum ada data barang.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- POP-UP MODAL EDIT MASTER BARANG (RAPI) -->
+<div id="editItemModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 9999; align-items: center; justify-content: center;">
+    <div class="bg-white rounded shadow-lg p-4" style="width: 90%; max-width: 440px;">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <h5 class="font-weight-bold fw-bold m-0">Edit Master Barang</h5>
+            <button type="button" id="btnCloseEditModal" class="border-0 bg-transparent p-0 text-muted" style="font-size: 24px; line-height: 1; cursor: pointer;">
+                &times;
+            </button>
+        </div>
+
+        <form id="formEditItem" method="POST" action="">
+            <div class="mb-2">
+                <label class="small font-weight-bold fw-bold mb-1">Kode Barang (SKU) *</label>
+                <input type="text" name="kode_barang" id="editKode" class="form-control text-uppercase" required>
+            </div>
+            <div class="mb-2">
+                <label class="small font-weight-bold fw-bold mb-1">Nama Barang *</label>
+                <input type="text" name="nama_barang" id="editNama" class="form-control" required>
+            </div>
+            <div class="mb-2">
+                <label class="small font-weight-bold fw-bold mb-1">Kategori *</label>
+                <input type="text" name="kategori" id="editKategori" class="form-control" required>
+            </div>
+            <div class="row mb-4">
+                <div class="col-6">
+                    <label class="small font-weight-bold fw-bold mb-1">Satuan *</label>
+                    <select name="satuan" id="editSatuan" class="form-control" required>
+                        <option value="Pcs">Pcs</option>
+                        <option value="gr">gr</option>
+                        <option value="Box">Box</option>
+                        <option value="Unit">Unit</option>
+                        <option value="Roll">Roll</option>
+                        <option value="Pack">Pack</option>
+                    </select>
+                </div>
+                <div class="col-6">
+                    <label class="small font-weight-bold fw-bold mb-1">Stok Minimum</label>
+                    <input type="number" name="stok_minimum" id="editMin" class="form-control" min="0" required>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end">
+                <button type="button" id="btnCancelEdit" class="btn btn-secondary btn-sm px-3 mr-2 me-2">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm px-4 font-weight-bold fw-bold">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // 1. Script Dropdown Kategori
+    const inputKat = document.getElementById('kategoriInput');
+    const dropdownKat = document.getElementById('kategoriDropdown');
+    const itemsKat = dropdownKat.querySelectorAll('li');
+
+    inputKat.addEventListener('focus', () => {
+        dropdownKat.style.display = 'block';
+    });
+
+    inputKat.addEventListener('input', () => {
+        const filter = inputKat.value.toLowerCase();
+        dropdownKat.style.display = 'block';
+        itemsKat.forEach(item => {
+            const text = item.textContent.toLowerCase();
+            item.style.display = text.includes(filter) ? 'block' : 'none';
+        });
+    });
+
+    itemsKat.forEach(item => {
+        item.addEventListener('click', () => {
+            inputKat.value = item.textContent;
+            dropdownKat.style.display = 'none';
+        });
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#kategoriWrapper')) {
+            dropdownKat.style.display = 'none';
+        }
+    });
+
+    // 2. Script Pop-up Modal Edit Master Barang
+    const editModal = document.getElementById('editItemModal');
+    const formEdit = document.getElementById('formEditItem');
+    const btnCloseEdit = document.getElementById('btnCloseEditModal');
+    const btnCancelEdit = document.getElementById('btnCancelEdit');
+
+    document.querySelectorAll('.btn-edit-item').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            formEdit.action = `/items/edit/${id}`;
+            document.getElementById('editKode').value = this.getAttribute('data-kode');
+            document.getElementById('editNama').value = this.getAttribute('data-nama');
+            document.getElementById('editKategori').value = this.getAttribute('data-kategori');
+            document.getElementById('editSatuan').value = this.getAttribute('data-satuan');
+            document.getElementById('editMin').value = this.getAttribute('data-min');
+            editModal.style.display = 'flex';
+        });
+    });
+
+    btnCloseEdit.addEventListener('click', () => editModal.style.display = 'none');
+    btnCancelEdit.addEventListener('click', () => editModal.style.display = 'none');
+    editModal.addEventListener('click', (e) => {
+        if (e.target === editModal) editModal.style.display = 'none';
+    });
+</script>
+{% endblock %}

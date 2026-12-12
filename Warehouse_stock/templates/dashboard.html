@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% block content %}
+<h4 class="fw-bold mb-3">Dashboard Ringkasan & Performa Toko</h4>
+
+<!-- 4 KARTU RINGKASAN ATAS -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm bg-primary text-white">
+            <div class="card-body">
+                <small>Jenis Barang (SKU)</small>
+                <h3 class="fw-bold mb-0">{{ total_items }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm bg-dark text-white">
+            <div class="card-body">
+                <small>Total Fisik Stok</small>
+                <h3 class="fw-bold mb-0">{{ total_stock }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm bg-success text-white">
+            <div class="card-body">
+                <small>Masuk Hari Ini</small>
+                <h3 class="fw-bold mb-0">+{{ in_today }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm bg-danger text-white">
+            <div class="card-body">
+                <small>Keluar Hari Ini</small>
+                <h3 class="fw-bold mb-0">-{{ out_today }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PANEL BARU: GRAFIK PENJUALAN & TOP 5 BARANG TERLARIS -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-bold">
+                📈 Grafik Tren Barang Keluar (Penjualan)
+            </div>
+            <div class="card-body">
+                <canvas id="salesChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-bold">
+                🔥 Top 5 Barang Terlaris Dibeli Customer
+            </div>
+            <div class="card-body p-0 table-responsive">
+                <table class="table table-hover mb-0 small align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Nama Barang</th>
+                            <th class="text-end">Total Terjual</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for top in top_items %}
+                        <tr>
+                            <td class="fw-bold">{{ loop.index }}</td>
+                            <td>
+                                <div class="fw-bold">{{ top.nama_barang }}</div>
+                                <span class="text-muted">{{ top.kategori }}</span>
+                            </td>
+                            <td class="text-end fw-bold text-primary">
+                                {{ top.total_keluar }} {{ top.satuan }}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-4">Belum ada data barang keluar.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PANEL LAMA: PERINGATAN STOK MENIPIS & MUTASI BARANG TERAKHIR -->
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-warning fw-bold">⚠️ Peringatan Stok Menipis</div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Kode</th>
+                            <th>Nama Barang</th>
+                            <th class="text-end">Sisa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in low_stock_items %}
+                        <tr>
+                            <td class="fw-bold">{{ item.kode_barang }}</td>
+                            <td>{{ item.nama_barang }}</td>
+                            <td class="text-end text-danger fw-bold">{{ item.stok }} {{ item.satuan }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">Semua stok dalam kondisi aman.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <span>Mutasi Barang Terakhir</span>
+                <a href="/transactions" class="btn btn-sm btn-primary">+ Catat Transaksi</a>
+            </div>
+            <div class="card-body p-0 table-responsive">
+                <table class="table table-hover mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Jenis</th>
+                            <th>Barang</th>
+                            <th class="text-end">Jumlah</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in recent_tx %}
+                        <tr>
+                            <td>{{ tx.tanggal }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if tx.jenis == 'MASUK' else 'danger' }}">{{ tx.jenis }}</span>
+                            </td>
+                            <td><strong>{{ tx.kode_barang }}</strong> - {{ tx.nama_barang }}</td>
+                            <td class="text-end fw-bold">{{ tx.jumlah }} {{ tx.satuan }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">Belum ada transaksi keluar/masuk.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPT GRAFIK CHART.JS -->
+<script src="https://jsdelivr.net"></script>
+<script>
+    const chartLabels = JSON.parse('{{ chart_labels | tojson | safe }}');
+    const chartValues = JSON.parse('{{ chart_values | tojson | safe }}');
+
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: 'Jumlah Barang Keluar',
+                data: chartValues,
+                backgroundColor: 'rgba(13, 110, 253, 0.75)',
+                borderColor: 'rgba(13, 110, 253, 1)',
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { precision: 0 } }
+            }
+        }
+    });
+</script>
+{% endblock %}

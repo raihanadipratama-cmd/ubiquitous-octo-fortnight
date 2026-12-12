@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Catat Barang Keluar / Masuk</div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Tanggal Transaksi *</label>
+                        <input type="date" name="tanggal" value="{{ today }}" class="form-control" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Jenis Mutasi *</label>
+                        <select name="jenis" class="form-select fw-bold" required>
+                            <option value="MASUK" class="text-success">➕ BARANG MASUK</option>
+                            <option value="KELUAR" class="text-danger">➖ BARANG KELUAR</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Pilih Barang *</label>
+                        <select name="item_id" class="form-select" required>
+                            <option value="">-- Pilih Kode / Nama Barang --</option>
+                            {% for item in items %}
+                            <option value="{{ item.id }}">{{ item.kode_barang }} - {{ item.nama_barang }} (Sisa: {{ item.stok }} {{ item.satuan }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Jumlah *</label>
+                        <input type="number" name="jumlah" class="form-control" min="1" placeholder="Masukkan jumlah" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Supplier / Penerima</label>
+                        <input type="text" name="pihak_terkait" class="form-control" placeholder="Nama supplier atau divisi tujuan">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Keterangan / No. Referensi</label>
+                        <input type="text" name="keterangan" class="form-control" placeholder="Contoh: No. SJ-2026 / Invoice">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Simpan Transaksi</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Riwayat Lengkap Barang Keluar / Masuk</div>
+            <div class="card-body p-0 table-responsive">
+                <table class="table table-hover mb-0 align-middle small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Jenis</th>
+                            <th>Kode & Nama Barang</th>
+                            <th class="text-end">Jumlah</th>
+                            <th>Supplier/Penerima</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in transactions %}
+                        <tr>
+                            <td>{{ tx.tanggal }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if tx.jenis == 'MASUK' else 'danger' }}">{{ tx.jenis }}</span>
+                            </td>
+                            <td>
+                                <strong>{{ tx.kode_barang }}</strong><br>
+                                <span class="text-muted">{{ tx.nama_barang }}</span>
+                            </td>
+                            <td class="text-end fw-bold">{{ tx.jumlah }} {{ tx.satuan }}</td>
+                            <td>{{ tx.pihak_terkait or '-' }}</td>
+                            <td>{{ tx.keterangan or '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="text-center text-muted py-4">Belum ada riwayat transaksi.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
